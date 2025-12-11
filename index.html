@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokimono Studio | Homemade apps</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICON COMPONENTS (Replaces lucide-react imports) ---
+        const IconBase = ({ children, className, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const ArrowRight = (props) => <IconBase {...props}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></IconBase>;
+        const Menu = (props) => <IconBase {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></IconBase>;
+        const X = (props) => <IconBase {...props}><path d="M18 6 6 18" /><path d="m6 6 18 18" /></IconBase>;
+        const ArrowUpRight = (props) => <IconBase {...props}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></IconBase>;
+        const Flower2 = (props) => <IconBase {...props}><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v18m0-13a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3 3a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3" /></IconBase>;
+        const Users = (props) => <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></IconBase>;
+        const Shield = (props) => <IconBase {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></IconBase>;
+        const Anchor = (props) => <IconBase {...props}><circle cx="12" cy="5" r="3" /><line x1="12" x2="12" y1="22" y2="8" /><path d="M5 12H2a10 10 0 0 0 20 0h-3" /></IconBase>;
+        const Sparkles = (props) => <IconBase {...props}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></IconBase>;
+        const Wind = (props) => <IconBase {...props}><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" /><path d="M9.6 4.6A2 2 0 1 1 11 8H2" /><path d="M12.6 19.4A2 2 0 1 0 14 16H2" /></IconBase>;
+
+        // --- MAIN APP COMPONENT ---
+        const TokimonoStudio = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [activeSection, setActiveSection] = useState('hero');
+            const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+            const [cursorHovered, setCursorHovered] = useState(false);
+
+            // Custom Cursor Logic
+            useEffect(() => {
+                const moveCursor = (e) => {
+                    setCursorPos({ x: e.clientX, y: e.clientY });
+                };
+                window.addEventListener('mousemove', moveCursor);
+                return () => window.removeEventListener('mousemove', moveCursor);
+            }, []);
+
+            // Scroll Spy
+            useEffect(() => {
+                const handleScroll = () => {
+                    const sections = ['hero', 'manifesto', 'philosophy', 'work', 'team', 'contact'];
+
+                    // Determine active section based on scroll position
+                    for (const section of sections) {
+                        const element = document.getElementById(section);
+                        if (element) {
+                            const rect = element.getBoundingClientRect();
+                            if (rect.top <= window.innerHeight / 3 && rect.bottom >= window.innerHeight / 3) {
+                                setActiveSection(section);
+                            }
+                        }
+                    }
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+
+            const navLinks = [
+                { name: 'Manifesto', id: 'manifesto' },
+                { name: 'Philosophy', id: 'philosophy' },
+                { name: 'Work', id: 'work' },
+                { name: 'Studio', id: 'team' },
+                { name: 'Contact', id: 'contact' },
+            ];
+
+            const scrollTo = (id) => {
+                setIsMenuOpen(false);
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div className="relative min-h-screen bg-[#f4f3f0] text-[#1a1a1a] overflow-x-hidden selection:bg-[#FF4D00] selection:text-white font-sans">
+
+                    {/* Global Noise Texture */}
+                    <div className="fixed inset-0 pointer-events-none opacity-[0.04] z-0 mix-blend-multiply"
+                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}>
+                    </div>
+
+                    {/* Custom Cursor (Hidden on Touch) */}
+                    <div
+                        className={`fixed w-8 h-8 border border-[#1a1a1a] rounded-full pointer-events-none z-[100] transition-transform duration-100 ease-out hidden md:block mix-blend-difference ${cursorHovered ? 'scale-150 bg-white' : 'scale-100'}`}
+                        style={{
+                            left: cursorPos.x,
+                            top: cursorPos.y,
+                            transform: `translate(-50%, -50%) scale(${cursorHovered ? 2 : 1})`
+                        }}
+                    />
+
+                    {/* Navigation */}
+                    <nav className="fixed top-0 left-0 w-full z-50 flex justify-between items-center p-6 md:p-10 mix-blend-difference text-[#f4f3f0] pointer-events-auto">
+                        <div
+                            className="text-xl font-bold tracking-tighter cursor-pointer uppercase z-50"
+                            onClick={() => scrollTo('hero')}
+                            onMouseEnter={() => setCursorHovered(true)}
+                            onMouseLeave={() => setCursorHovered(false)}
+                        >
+                            Tokimono
+                        </div>
+
+                        <button
+                            className="z-50 md:hidden"
+                            onClick={toggleMenu}
+                        >
+                            {isMenuOpen ? <X /> : <Menu />}
+                        </button>
+
+                        <div className="hidden md:flex space-x-8">
+                            {navLinks.map((link) => (
+                                <button
+                                    key={link.name}
+                                    onClick={() => scrollTo(link.id)}
+                                    onMouseEnter={() => setCursorHovered(true)}
+                                    onMouseLeave={() => setCursorHovered(false)}
+                                    className={`text-sm font-medium uppercase tracking-widest transition-opacity hover:opacity-100 ${activeSection === link.id ? 'opacity-100' : 'opacity-50'}`}
+                                >
+                                    {link.name}
+                                </button>
+                            ))}
+                        </div>
+                    </nav>
+
+                    {/* Mobile Menu Overlay */}
+                    <div className={`fixed inset-0 bg-[#1a1a1a] text-[#f4f3f0] z-40 flex flex-col justify-center items-center transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${isMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'}`}>
+                        {navLinks.map((link) => (
+                            <button
+                                key={link.name}
+                                onClick={() => scrollTo(link.id)}
+                                className="text-5xl font-serif italic hover:text-[#FF4D00] transition-colors my-4"
+                            >
+                                {link.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* SECTION: Hero */}
+                    <section id="hero" className="relative min-h-screen flex flex-col justify-center px-6 md:px-20 pt-20 z-10">
+                        <div className="max-w-7xl">
+                            <h1 className="text-[11vw] md:text-[12vw] leading-[0.85] font-bold tracking-tighter text-[#1a1a1a]">
+                                <span className="block hover:translate-x-4 transition-transform duration-500 cursor-default">Crafting</span>
+                                <span className="block ml-[10vw] hover:translate-x-4 transition-transform duration-500 cursor-default text-[#FF4D00] italic font-serif">Handmade</span>
+                                <span className="block hover:translate-x-4 transition-transform duration-500 cursor-default">Apps.</span>
+                            </h1>
+                        </div>
+
+                        <div className="absolute bottom-10 right-6 md:right-20 flex flex-col items-end">
+                            <p className="text-lg md:text-2xl max-w-md text-right font-serif italic leading-snug">
+                                Our apps aren’t mass-produced.<br />
+                                They’re made with heart.
+                            </p>
+                            <div className="h-20 w-[1px] bg-[#1a1a1a] mt-8 animate-pulse"></div>
+                        </div>
+
+                        {/* Decorative Vertical Line */}
+                        <div className="absolute top-1/3 left-6 md:left-10 hidden md:flex flex-col items-center opacity-30 gap-4">
+                            <div className="w-[1px] h-32 bg-black"></div>
+                            <span className="text-xs tracking-widest font-mono writing-vertical-rl rotate-180" style={{ writingMode: 'vertical-rl' }}>EST. 2025</span>
+                        </div>
+                    </section>
+
+                    {/* SECTION: Manifesto */}
+                    <section id="manifesto" className="min-h-screen flex items-center justify-center px-6 md:px-20 bg-[#1a1a1a] text-[#f4f3f0] relative overflow-hidden">
+                        <div className="max-w-4xl z-10">
+                            <p className="text-2xl md:text-5xl leading-tight font-serif">
+                                <span className="block mb-8 text-[#FF4D00] text-sm font-sans tracking-widest uppercase">The Manifesto</span>
+                                We refuse to chase scale. <br />
+                                We are here to cultivate <span className="italic text-[#FF4D00]">depth</span>.
+                                <br /><br />
+                                Our work is for those who feel the value of attention — who believe the smallest moments, when cared for, become the most meaningful.
+                            </p>
+                        </div>
+
+                        {/* Abstract decorative circle */}
+                        <div className="absolute -right-20 top-1/4 w-64 h-64 md:w-[500px] md:h-[500px] bg-[#FF4D00] rounded-full blur-[100px] opacity-20"></div>
+                    </section>
+
+                    {/* SECTION: Philosophy */}
+                    <section id="philosophy" className="py-32 px-6 md:px-20 relative">
+                        <h2 className="text-xs font-bold tracking-[0.2em] uppercase mb-20 border-b border-black/10 pb-4">Our Philosophy</h2>
+
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-y-16 md:gap-10">
+                            {[
+                                { no: '01', title: 'Connection is the product.', desc: 'Every interaction we design should deepen connection. Technology should serve relationships, not replace them.' },
+                                { no: '02', title: 'Human before machine.', desc: 'AI is our collaborator, not our replacement. We design with empathy, humor, and imperfection.' },
+                                { no: '03', title: 'Craft over speed.', desc: 'We honor the quiet discipline of Korean artisans; objects made to last, refined with care, never rushed.' },
+                            ].map((item, i) => (
+                                <div
+                                    key={i}
+                                    className={`md:col-span-6 lg:col-span-4 group cursor-pointer`}
+                                    onMouseEnter={() => setCursorHovered(true)}
+                                    onMouseLeave={() => setCursorHovered(false)}
+                                >
+                                    <div className="border-t border-[#1a1a1a] pt-4 transition-all duration-500 group-hover:border-[#FF4D00] group-hover:pl-4">
+                                        <span className="text-xs font-mono mb-4 block text-[#FF4D00]">{item.no}</span>
+                                        <h3 className="text-2xl font-bold mb-4 group-hover:text-[#FF4D00] transition-colors">{item.title}</h3>
+                                        <p className="text-gray-600 leading-relaxed">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* SECTION: Work (Portfolio) */}
+                    <section id="work" className="py-32 bg-[#e8e6e1]">
+                        <div className="px-6 md:px-20 mb-20 flex justify-between items-end">
+                            <div>
+                                <h2 className="text-xs font-bold tracking-[0.2em] uppercase mb-4">Selected Works</h2>
+                                <p className="text-4xl font-serif italic">Moments made tangible.</p>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col">
+                            {/* Project 1: SomethingMatters */}
+                            <div className="group relative border-t border-black/10 hover:bg-white transition-colors duration-500">
+                                <div className="px-6 md:px-20 py-16 flex flex-col md:flex-row md:items-center justify-between">
+                                    <div className="md:w-1/2 mb-8 md:mb-0">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            <div className="w-12 h-12 bg-[#FF4D00] text-white flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 scale-90 group-hover:scale-100">
+                                                <Flower2 size={24} />
+                                            </div>
+                                            <h3 className="text-3xl md:text-6xl font-bold group-hover:translate-x-2 transition-transform duration-500">SomethingMatters</h3>
+                                        </div>
+                                        <p className="text-sm uppercase tracking-widest text-gray-500 group-hover:translate-x-4 transition-transform duration-500 delay-75 pl-16">Shared Micro-Rituals</p>
+                                    </div>
+                                    <div className="md:w-1/3 text-lg opacity-60 group-hover:opacity-100 transition-opacity">
+                                        Act on what truly matters together. A calm, minimalist app for small daily commitments, household rituals, and group accountability that feels gentle, not gamified.
+                                    </div>
+                                    <div className="hidden md:block transform translate-x-10 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500">
+                                        <ArrowRight size={48} strokeWidth={1} />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Project 2: MashedPotato */}
+                            <div className="group relative border-t border-black/10 hover:bg-white transition-colors duration-500">
+                                <div className="px-6 md:px-20 py-16 flex flex-col md:flex-row md:items-center justify-between">
+                                    <div className="md:w-1/2 mb-8 md:mb-0">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            <div className="w-12 h-12 bg-[#FF4D00] text-white flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 scale-90 group-hover:scale-100">
+                                                <Users size={24} />
+                                            </div>
+                                            <h3 className="text-3xl md:text-6xl font-bold group-hover:translate-x-2 transition-transform duration-500">MashedPotato</h3>
+                                        </div>
+                                        <p className="text-sm uppercase tracking-widest text-gray-500 group-hover:translate-x-4 transition-transform duration-500 delay-75 pl-16">Collective Clarity</p>
+                                    </div>
+                                    <div className="md:w-1/3 text-lg opacity-60 group-hover:opacity-100 transition-opacity">
+                                        Decide things without the chaos. A collaborative decision tool that gathers everyone’s input, synthesizes it with AI, and helps groups reach clarity without conflict.
+                                    </div>
+                                    <div className="hidden md:block transform translate-x-10 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500">
+                                        <ArrowRight size={48} strokeWidth={1} />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Project 3: Sanctuary */}
+                            <div className="group relative border-t border-b border-black/10 hover:bg-white transition-colors duration-500">
+                                <div className="px-6 md:px-20 py-16 flex flex-col md:flex-row md:items-center justify-between">
+                                    <div className="md:w-1/2 mb-8 md:mb-0">
+                                        <div className="flex items-center gap-4 mb-4">
+                                            <div className="w-12 h-12 bg-[#FF4D00] text-white flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500 scale-90 group-hover:scale-100">
+                                                <Shield size={24} />
+                                            </div>
+                                            <h3 className="text-3xl md:text-6xl font-bold group-hover:translate-x-2 transition-transform duration-500">Sanctuary</h3>
+                                        </div>
+                                        <p className="text-sm uppercase tracking-widest text-gray-500 group-hover:translate-x-4 transition-transform duration-500 delay-75 pl-16">Relationship Curator</p>
+                                    </div>
+                                    <div className="md:w-1/3 text-lg opacity-60 group-hover:opacity-100 transition-opacity">
+                                        Helps you remember who matters. A private, deeply human space for nurturing your most important connections — without feeds, noise, or algorithms.
+                                    </div>
+                                    <div className="hidden md:block transform translate-x-10 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500">
+                                        <ArrowRight size={48} strokeWidth={1} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION: Team (Practice) */}
+                    <section id="team" className="py-32 px-6 md:px-20 bg-[#1a1a1a] text-[#f4f3f0]">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-20">
+                            <div>
+                                <h2 className="text-xs font-bold tracking-[0.2em] uppercase mb-10 text-[#FF4D00]">Our Practice</h2>
+                                <p className="text-3xl md:text-4xl leading-tight font-serif mb-10">
+                                    We are three creators bound by curiosity and conviction. We build in public, test with honesty, and share our tools freely.
+                                </p>
+                                <p className="opacity-60 max-w-md leading-relaxed">
+                                    We stay small, deliberate, and human. We will build for depth, not reach. We will never sacrifice soul for scale.
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-12">
+                                {[
+                                    { name: "Shawn Jung", role: "Code & Craft", icon: <Anchor className="w-5 h-5" />, image: "shawn.png" },
+                                    { name: "Jenny Song", role: "Form & Feeling", icon: <Sparkles className="w-5 h-5" />, image: "jenny.png" },
+                                    { name: "Damon Ramsey", role: "System & Soul", icon: <Wind className="w-5 h-5" />, image: "damon.jpeg" }
+                                ].map((member, idx) => (
+                                    <div key={idx} className="flex items-center space-x-8 p-8 border-t border-white/10 hover:bg-white/5 transition-all duration-700 cursor-default group"
+                                        onMouseEnter={() => setCursorHovered(true)}
+                                        onMouseLeave={() => setCursorHovered(false)}>
+
+                                        <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border border-white/20 group-hover:border-[#FF4D00] transition-colors duration-700">
+                                            <div className="absolute inset-0 bg-[#FF4D00] mix-blend-color opacity-0 group-hover:opacity-20 transition-opacity duration-700 z-10"></div>
+                                            <img src={member.image} alt={member.name} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 ease-out scale-110 group-hover:scale-100" />
+                                        </div>
+
+                                        <div className="flex-1">
+                                            <h4 className="text-3xl md:text-4xl font-serif italic mb-2 group-hover:translate-x-2 transition-transform duration-700">{member.name}</h4>
+                                            <p className="text-sm uppercase tracking-widest opacity-50 flex items-center gap-3 group-hover:text-[#FF4D00] transition-colors duration-500">
+                                                {member.icon}
+                                                {member.role}
+                                            </p>
+                                        </div>
+
+                                        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-700 transform translate-x-4 group-hover:translate-x-0">
+                                            <ArrowRight className="w-6 h-6 text-[#FF4D00]" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION: Contact & Footer */}
+                    <section id="contact" className="py-32 px-6 md:px-20 bg-[#f4f3f0] relative overflow-hidden">
+                        <div className="max-w-4xl relative z-10">
+                            <h2 className="text-6xl md:text-8xl font-bold tracking-tighter mb-10">Let's connect.</h2>
+
+                            <div className="flex flex-col md:flex-row gap-10 md:gap-20 mb-20">
+                                <div>
+                                    <h3 className="text-sm font-bold uppercase tracking-widest mb-4">Inquiries</h3>
+                                    <a href="mailto:hello@tokimono.studio" className="text-xl border-b border-black hover:text-[#FF4D00] hover:border-[#FF4D00] transition-colors">hello@tokimono.studio</a>
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold uppercase tracking-widest mb-4">Follow</h3>
+                                    <div className="flex space-x-6">
+                                        {['Twitter', 'Instagram', 'Github'].map(social => (
+                                            <a key={social} href="#" className="text-xl hover:text-[#FF4D00] transition-colors flex items-center gap-1">
+                                                {social} <ArrowUpRight size={14} />
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col md:flex-row justify-between items-end pt-20 border-t border-black/10">
+                                <div className="mb-6 md:mb-0">
+                                    <p className="text-sm opacity-50">© 2025 Tokimono Studio.</p>
+                                </div>
+                                <div className="font-serif italic text-2xl">
+                                    Crafting handmade apps.
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer decorative element - Circle Design */}
+                        <div className="absolute -bottom-20 -right-20 w-[40vw] h-[40vw] rounded-full border-[20px] border-[#FF4D00] mix-blend-difference opacity-10 select-none pointer-events-none blur-2xl"></div>
+                    </section>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<TokimonoStudio />);
+    </script>
+</body>
+
+</html>
